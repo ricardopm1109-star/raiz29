@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAÍZ — Traductor y Aprendizaje de Náhuatl</title>
+  <style>
+    :root {
+      --bg: #f3f5f2;
+      --card: #ffffff;
+      --ink: #1b2420;
+      --muted: #5a6660;
+      --accent: #1d6f52;
+      --accent-dark: #14523c;
+      --accent-soft: #e4f2ec;
+      --gold: #d97706;
+      --danger: #dc2626;
+      --border: #dce3de;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 { font-size: 1.4rem; color: var(--accent); letter-spacing: 0.5px; }
+    .brand small { font-size: 0.74rem; color: var(--muted); display: block; }
+
+    .stats { display: flex; gap: 8px; align-items: center; }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.xp { background: #fef3c7; color: var(--gold); }
+
+    .intro-nahuatl {
+      background: #f6faf8;
+      border: 1px solid #d5e6de;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--ink);
+      line-height: 1.44;
+      margin-bottom: 14px;
+    }
+
+    .intro-nahuatl strong { color: var(--accent); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 16px;
+      background: #eef2ef;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      padding: 9px 4px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+    .dir-row { display: flex; gap: 8px; margin-bottom: 12px; }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .swap-btn {
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .swap-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    button.primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+
+    button.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fbfa;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #c3e2d5;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-word { font-size: 1.16rem; font-weight: 800; color: var(--accent); line-height: 1.35; }
+    .audio-btn {
+      background: #fff;
+      border: 1px solid #b6dacb;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .result-meta { font-size: 0.84rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+    .duo-top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+
+    .progress-bar {
+      flex: 1;
+      height: 12px;
+      background: #e5eae7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .hearts { font-weight: 700; color: var(--danger); font-size: 0.92rem; }
+    .question-tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .question-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; line-height: 1.35; }
+    .options { display: grid; gap: 9px; }
+
+    .opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #f7fbf9; }
+    .opt-btn.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .opt-btn.no { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .feedback-banner { margin-top: 14px; padding: 12px; border-radius: 12px; font-size: 0.88rem; display: none; }
+    .feedback-banner.show { display: block; }
+    .feedback-banner.good { background: #dcfce7; color: #14532d; }
+    .feedback-banner.bad { background: #fee2e2; color: #7f1d1d; }
+
+    .search-mini { margin-bottom: 10px; }
+
+    .vocab-list {
+      max-height: 330px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .vocab-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vocab-item strong { color: var(--accent); display: block; font-size: 0.95rem; }
+    .vocab-item span { font-size: 0.8rem; color: var(--muted); display: block; }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div>
+      <header>
+        <div class="brand">
+          <h1>RAÍZ</h1>
+          <small>Variante: Náhuatl Central · Motor gramatical</small>
+        </div>
+        <div class="stats">
+          <span class="pill">🔥 <span id="streak">1</span></span>
+          <span class="pill xp">⭐ <span id="xp">0</span> XP</span>
+        </div>
+      </header>
+
+      <div class="intro-nahuatl">
+        <strong>¿Qué es el náhuatl?</strong> Es una lengua indígena de la familia yutoazteca hablada en México (aquí en su variante de <strong>Náhuatl Central</strong>, con conjugación por prefijos y estructura aglutinante).<br/>
+        <strong>Nota de traducción:</strong> Si una palabra no aparece traducida, es porque se trata de un nombre propio, un préstamo moderno sin equivalente directo o una expresión aún no incluida en este catálogo local, por lo que se conserva y pronuncia tal cual.
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="switchTab('traductor', this)">Traductor</button>
+        <button class="tab-btn" onclick="switchTab('practica', this)">Práctica</button>
+        <button class="tab-btn" onclick="switchTab('nombres', this)">Nombres</button>
+        <button class="tab-btn" onclick="switchTab('glosario', this)">Glosario</button>
+      </nav>
+
+      <!-- PANEL 1: TRADUCTOR -->
+      <section id="traductor" class="panel active">
+        <label for="direccion">Idioma de traducción</label>
+        <div class="dir-row">
+          <select id="direccion" onchange="actualizarInterfazDireccion()">
+            <option value="es-nah">Español → Náhuatl</option>
+            <option value="nah-es">Náhuatl → Español</option>
+          </select>
+          <button class="swap-btn" title="Invertir idiomas" onclick="invertirIdioma()">⇄</button>
+        </div>
+
+        <label id="labelEntrada" for="entrada">Escribe en español (palabra, frase o nombre)</label>
+        <input id="entrada" type="text" placeholder="Ej. ¿qué hora es?, me gustas, mi color favorito es el verde..." onkeyup="if(event.key==='Enter') traducir()" />
+
+        <div id="chipsContainer" class="chips"></div>
+
+        <button class="primary" onclick="traducir()">Traducir ahora</button>
+
+        <div id="resultado" class="result-box">
+          <div class="result-header">
+            <div class="result-word">Niltze</div>
+            <button class="audio-btn" onclick="reproducirSegmentos([{ texto: 'Niltze', idioma: 'nah', pron: 'Níl-tse' }])">🔊 Audio Náhuatl</button>
+          </div>
+          <div class="result-meta">
+            <strong>Español:</strong> Hola · <strong>Pronunciación:</strong> <em>Níl-tse</em><br/>
+            <strong>Lógica gramatical:</strong> Saludo directo en náhuatl central.
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: PRÁCTICA TIPO DUOLINGO -->
+      <section id="practica" class="panel">
+        <div class="duo-top">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
+        </div>
+
+        <div id="quizContainer">
+          <div class="question-tag" id="qTag">Reto 1 de 5</div>
+          <div class="question-text" id="qText">Cargando reto...</div>
+          <div class="options" id="qOptions"></div>
+          <div id="feedbackBanner" class="feedback-banner"></div>
+          <button id="nextBtn" class="primary" style="display:none; margin-top:12px;" onclick="siguientePregunta()">Continuar</button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: NOMBRES EN NÁHUATL -->
+      <section id="nombres" class="panel">
+        <p class="result-meta" style="margin-bottom:12px;">
+          Los nombres propios en español no se traducen literalmente al náhuatl y se pronuncian tal cual; aquí puedes conocer nombres de origen náhuatl, su significado y su audio:
+        </p>
+        <div class="vocab-list" id="nombresList"></div>
+      </section>
+
+      <!-- PANEL 4: GLOSARIO -->
+      <section id="glosario" class="panel">
+        <input id="filtroGlosario" class="search-mini" type="text" placeholder="Filtrar en los términos cargados..." oninput="renderGlosario()" />
+        <label>Términos en base local: <strong id="totalWords">0</strong></label>
+        <div class="vocab-list" id="vocabList"></div>
+      </section>
+    </div>
+
+    <p class="footer-note">
+      Base léxica local (Náhuatl Central) · Fuente: Gran Diccionario Náhuatl (UNAM) y Fray Alonso de Molina.
+    </p>
+  </main>
+
+  <script>
+    const frasesCompuestas = [
+      { es: ["que hora es", "qué hora es", "que horas son", "qué horas son"], nah: "¿Quezqui tonalli cah?", pron: "Kés-ki to-ná-li kaj", cat: "Tiempo", nota: "Pregunta por la hora o el momento del día ('quezqui' = cuánto, 'tonalli' = tiempo/sol, 'cah' = está)." },
+      { es: ["me gustas", "tu me gustas", "tú me gustas"], nah: "Tinechpactia", pron: "Ti-nesh-pák-ti-a", cat: "Afecto", nota: "Conjugación aglutinante: 'ti-' (tú) + 'nech-' (a mí) + 'pactia' (agradar/gustar)." },
+      { es: ["te gusto", "yo te gusto"], nah: "Nimitzpactia", pron: "Ni-mits-pák-ti-a", cat: "Afecto", nota: "Conjugación aglutinante: 'ni-' (yo) + 'mitz-' (a ti) + 'pactia' (agradar)." },
+      { es: ["no me gustas"], nah: "Ahmo tinechpactia", pron: "Áj-mo ti-nesh-pák-ti-a", cat: "Afecto", nota: "'Ahmo' (no) + 'tinechpactia' (me gustas)." },
+      { es: ["te amo", "te quiero", "te adoro"], nah: "Nimitztlazohtla", pron: "Ni-mits-tla-soj-tlá", cat: "Afecto", nota: "'ni-' (yo) + 'mitz-' (a ti) + 'tlazohtla' (amar)." },
+      { es: ["me amas", "me quieres"], nah: "Tinechtlazohtla", pron: "Ti-nesh-tla-soj-tlá", cat: "Afecto", nota: "'ti-' (tú) + 'nech-' (a mí) + 'tlazohtla' (amar)." },
+      { es: ["te extrano", "te extraño"], nah: "Nimitzilnamiqui", pron: "Ni-mits-il-na-mí-ki", cat: "Afecto", nota: "'ni-' (yo) + 'mitz-' (a ti) + 'ilnamiqui' (recordar con afecto)." },
+      { es: ["juntos siempre", "siempre juntos"], nah: "Mochipa san se", pron: "Mo-chí-pa san se", cat: "Expresiones", nota: "'Mochipa' (siempre) + 'san se' (juntos)." },
+      { es: ["excelente dia", "excelente día", "muy buen dia", "muy buen día"], nah: "Cencah cualli tonalli", pron: "Sen-káj kuá-li to-ná-li", cat: "Saludos", nota: "'Cencah' intensifica 'cualli tonalli' (buen día)." },
+      { es: ["labios hermosos", "labios bonitos", "hermosos labios"], nah: "Cualli tentli", pron: "Kuá-li tént-li", cat: "Cuerpo", nota: "'Cualli' (hermoso/bueno) + 'tentli' (labio)." },
+      { es: ["ojos bonitos", "ojos hermosos"], nah: "Cualli ixtelolotli", pron: "Kuá-li ish-te-lo-ló-tli", cat: "Cuerpo", nota: "'Cualli' (hermoso/bonito) + 'ixtelolotli' (ojo)." },
+      { es: ["vamos a jugar"], nah: "Ma timahuiltican", pron: "Ma ti-ma-uil-tí-kan", cat: "Acciones", nota: "Exhortativo plural ('Ma ti-...-can') de 'mahuiltia' (jugar)." },
+      { es: ["vamos a comer"], nah: "Ma titlacuacan", pron: "Ma ti-tla-kuá-kan", cat: "Acciones", nota: "Exhortativo plural de 'tlacua' (comer)." },
+      { es: ["vamos a estudiar", "vamos a aprender"], nah: "Ma timomachtican", pron: "Ma ti-mo-mash-tí-kan", cat: "Acciones", nota: "Exhortativo plural de 'momachtia' (estudiar)." },
+      { es: ["vamos a trabajar"], nah: "Ma titequitican", pron: "Ma ti-te-ki-tí-kan", cat: "Acciones", nota: "Exhortativo plural de 'tequiti' (trabajar)." },
+      { es: ["vamos a cantar"], nah: "Ma ticuicacan", pron: "Ma ti-kui-ká-kan", cat: "Acciones", nota: "Exhortativo plural de 'cuica' (cantar)." },
+      { es: ["vamos a bailar"], nah: "Ma timacehuacan", pron: "Ma ti-ma-se-uá-kan", cat: "Acciones", nota: "Exhortativo plural de 'macehua' (bailar)." },
+      { es: ["vamos a caminar", "vamonos", "vámonos"], nah: "Ma tihuiyan", pron: "Ma ti-uí-yan", cat: "Acciones", nota: "Expresión exhortativa para ir juntos." },
+      { es: ["tengo hambre"], nah: "Nimayana", pron: "Ni-ma-yá-na", cat: "Estados", nota: "Verbo intransitivo en 1ª persona ('Nimayana')." },
+      { es: ["tengo sed"], nah: "Niamiqui", pron: "Ni-a-mí-ki", cat: "Estados", nota: "Verbo 'amiqui' con prefijo 'ni-'." },
+      { es: ["tengo frio", "tengo frío"], nah: "Nicecmiqui", pron: "Ni-sek-mí-ki", cat: "Estados", nota: "Sentir frío." },
+      { es: ["tengo calor"], nah: "Nitotoniqui", pron: "Ni-to-to-ní-ki", cat: "Estados", nota: "Sentir calor." },
+      { es: ["tengo sueno", "tengo sueño"], nah: "Nicochmiqui", pron: "Ni-koch-mí-ki", cat: "Estados", nota: "Sentir sueño." },
+      { es: ["estoy feliz", "estoy contento", "estoy contenta"], nah: "Nipacti", pron: "Ni-pák-ti", cat: "Estados", nota: "Estar alegre/feliz." },
+      { es: ["estoy triste"], nah: "Nitlaocoya", pron: "Ni-tla-o-kó-ya", cat: "Estados", nota: "Estar triste." },
+      { es: ["no entiendo", "no comprendo"], nah: "Ahmo nicaqui", pron: "Áj-mo ni-ká-ki", cat: "Comunicación", nota: "'Ahmo' (no) + 'nicaqui' (entiendo/oigo)." },
+      { es: ["si entiendo", "sí entiendo", "entiendo"], nah: "Quema nicaqui", pron: "Ké-ma ni-ká-ki", cat: "Comunicación", nota: "'Quema' (sí) + 'nicaqui' (entiendo)." },
+      { es: ["no se", "no sé"], nah: "Ahmo nicmati", pron: "Áj-mo nik-má-ti", cat: "Comunicación", nota: "'Ahmo' (no) + 'nicmati' (lo sé)." },
+      { es: ["si se", "sí sé", "lo se", "lo sé"], nah: "Quema nicmati", pron: "Ké-ma nik-má-ti", cat: "Comunicación", nota: "'Quema' (sí) + 'nicmati' (lo sé)." },
+      { es: ["ayudame", "ayúdame"], nah: "Xinechpalehui", pron: "Shi-nesh-pa-lé-ui", cat: "Cortesía", nota: "Imperativo 'xi-' + 'nech-' (a mí) + 'palehui' (ayudar)." },
+      { es: ["disculpa", "perdon", "perdón"], nah: "Xinechtlapohpolhui", pron: "Shi-nesh-tla-poj-pól-ui", cat: "Cortesía", nota: "Fórmula tradicional de disculpa." },
+      { es: ["bienvenido", "bienvenida", "bienvenidos"], nah: "Ximopanolti", pron: "Shi-mo-pa-nól-ti", cat: "Saludos", nota: "Saludo reverencial de bienvenida." },
+      { es: ["cuanto cuesta", "cuánto cuesta"], nah: "¿Quezqui ipatiuh?", pron: "Kés-ki i-pá-tiuj", cat: "Compras", nota: "Pregunta por el precio." },
+      { es: ["eres mi amigo", "eres mi amiga"], nah: "Tehuatl ticnihuitl", pron: "Té-uatl tik-ní-uitl", cat: "Afecto", nota: "'Tehuatl' (tú) + 'icnihuitl' (amigo/a)." },
+      { es: ["¿cuántos años tienes?", "cuantos anos cumples", "que edad tienes"], nah: "¿Quezqui xihuitl ticpia?", pron: "Kés-ki shi-uítl tik-pí-a", cat: "Preguntas", nota: "Pregunta por la edad." },
+      { es: ["como te llamas", "cual es tu nombre", "cuál es tu nombre"], nah: "¿Quen motoca?", pron: "Ken mo-tó-ka", cat: "Preguntas", nota: "Pregunta por el nombre." },
+      { es: ["de donde eres", "de donde vienes", "de dónde eres", "de dónde vienes"], nah: "¿Canin tihualla?", pron: "Ká-nin ti-uá-ya", cat: "Preguntas", nota: "Pregunta de procedencia." },
+      { es: ["donde vives", "donde estas", "dónde vives", "dónde estás"], nah: "¿Canin tinemi?", pron: "Ká-nin ti-né-mi", cat: "Preguntas", nota: "Pregunta de ubicación." },
+      { es: ["como estas", "como te encuentras", "como andas", "que tal", "cómo estás", "qué tal"], nah: "¿Quen tinemi?", pron: "Ken ti-né-mi", cat: "Saludos", nota: "Saludo y estado." },
+      { es: ["estoy bien"], nah: "Cualli ninemi", pron: "Kuá-li ni-né-mi", cat: "Saludos", nota: "'Cualli' (bien) + 'ninemi' (estoy)." },
+      { es: ["no estoy bien"], nah: "Ahmo cualli ninemi", pron: "Áj-mo kuá-li ni-né-mi", cat: "Saludos", nota: "Forma negativa." },
+      { es: ["buenos dias", "buen dia", "buenos días", "buen día"], nah: "Cualli tonalli", pron: "Kuá-li to-ná-li", cat: "Saludos", nota: "Saludo de la mañana." },
+      { es: ["buenas tardes"], nah: "Cualli teotlac", pron: "Kuá-li te-ó-tlak", cat: "Saludos", nota: "Saludo de la tarde." },
+      { es: ["buenas noches"], nah: "Cualli yohualli", pron: "Kuá-li yo-uá-li", cat: "Saludos", nota: "Saludo de la noche." },
+      { es: ["muchas gracias"], nah: "Tlazohcamati miyac", pron: "Tla-soj-ka-má-ti mí-yak", cat: "Cortesía", nota: "Muchas gracias." },
+      { es: ["de nada"], nah: "Ahmitla", pron: "Aj-mí-tla", cat: "Cortesía", nota: "De nada." },
+      { es: ["por favor"], nah: "Nimitztlatlauhtia", pron: "Ni-mits-tla-tlauj-tí-a", cat: "Cortesía", nota: "Por favor." },
+      { es: ["hasta manana", "nos vemos manana", "hasta mañana", "nos vemos mañana"], nah: "Ixquichca moztla", pron: "Ish-kích-ka mós-tla", cat: "Despedidas", nota: "Hasta mañana." }
+    ];
+
+    const diccionario = [
+      { es: ["hola"], nah: "Niltze", pron: "Níl-tse", cat: "Saludos", nota: "Saludo general." },
+      { es: ["etc", "etcetera", "etcétera", "y lo demas", "y lo demás"], nah: "Huan / Mochtin", pron: "Uan / Mósh-tin", cat: "Expresiones", nota: "'etc.' viene del latín; en náhuatl se expresa con 'huan' (y) o 'mochtin' (todo/lo demás)." },
+      { es: ["color"], nah: "Tlapalli", pron: "Tla-pá-li", cat: "Colores", nota: "Color / pintura." },
+      { es: ["favorito", "preferido"], nah: "Tlahtlazohtlalli", pron: "Tlaj-tla-soj-tlá-li", cat: "Cualidades", nota: "Lo más querido / preferido." },
+      { es: ["blanco"], nah: "Iztac", pron: "Ís-tak", cat: "Colores", nota: "Blanco." },
+      { es: ["negro"], nah: "Tliltic", pron: "Tlíl-tik", cat: "Colores", nota: "Negro." },
+      { es: ["rojo"], nah: "Chichiltic", pron: "Chi-chíl-tik", cat: "Colores", nota: "Rojo." },
+      { es: ["verde", "azul"], nah: "Xoxoctic", pron: "Sho-shók-tik", cat: "Colores", nota: "Verde / azul-verde." },
+      { es: ["amarillo"], nah: "Coztic", pron: "Kós-tik", cat: "Colores", nota: "Amarillo." },
+      { es: ["morado", "violeta"], nah: "Camohpaltic", pron: "Ka-moj-pál-tik", cat: "Colores", nota: "Morado (color camote)." },
+      { es: ["cafe", "café", "marron", "marrón"], nah: "Chichiltic-tliltic", pron: "Chi-chíl-tik tlíl-tik", cat: "Colores", nota: "Café / pardo oscuro." },
+      { es: ["gris"], nah: "Nextic", pron: "Nésh-tik", cat: "Colores", nota: "Gris (color ceniza)." },
+      { es: ["rosa", "rosado"], nah: "Xochipaltic", pron: "Sho-chi-pál-tik", cat: "Colores", nota: "Rosado (color flor)." },
+      { es: ["naranja", "anaranjado"], nah: "Xochicoztic", pron: "Sho-chi-kós-tik", cat: "Colores", nota: "Anaranjado." },
+      { es: ["perro", "perros"], nah: "Itzcuintli", pron: "Its-kuínt-li", cat: "Animales", nota: "Perro." },
+      { es: ["gato", "gatos"], nah: "Miztli", pron: "Mís-tli", cat: "Animales", nota: "Gato." },
+      { es: ["ave", "aves", "pajaro", "pájaro", "pajaros"], nah: "Tototl", pron: "To-tót-li", cat: "Animales", nota: "Ave / pájaro." },
+      { es: ["aguila", "águila"], nah: "Cuauhtli", pron: "Kuáuj-tli", cat: "Animales", nota: "Águila." },
+      { es: ["venado"], nah: "Mazatl", pron: "Ma-sátl", cat: "Animales", nota: "Venado." },
+      { es: ["conejo"], nah: "Tochtli", pron: "Tóch-tli", cat: "Animales", nota: "Conejo." },
+      { es: ["coyote"], nah: "Coyotl", pron: "Ko-yót-li", cat: "Animales", nota: "Coyote." },
+      { es: ["mariposa"], nah: "Papalotl", pron: "Pa-pa-lót-li", cat: "Animales", nota: "Mariposa." },
+      { es: ["pez", "pescado"], nah: "Michin", pron: "Mí-chin", cat: "Animales", nota: "Pez / pescado." },
+      { es: ["serpiente", "culebra", "vibora"], nah: "Coatl", pron: "Koátl", cat: "Animales", nota: "Serpiente." },
+      { es: ["colibri", "colibrí"], nah: "Huitzitzilin", pron: "Uit-si-tsí-lin", cat: "Animales", nota: "Colibrí." },
+      { es: ["buho", "búho", "lechuza", "tecolote"], nah: "Tecolotl", pron: "Te-ko-lót-li", cat: "Animales", nota: "Búho / tecolote." },
+      { es: ["guajolote", "pavo"], nah: "Huehxolotl", pron: "Uéj-sho-lót-li", cat: "Animales", nota: "Guajolote." },
+      { es: ["rana"], nah: "Cueyatl", pron: "Kué-yatl", cat: "Animales", nota: "Rana." },
+      { es: ["tortuga"], nah: "Ayotzin", pron: "A-yó-tsin", cat: "Animales", nota: "Tortuga." },
+      { es: ["abeja"], nah: "Pipiyoli", pron: "Pi-pi-yó-li", cat: "Animales", nota: "Abeja." },
+      { es: ["jaguar", "tigre"], nah: "Ocelotl", pron: "O-sé-lotl", cat: "Animales", nota: "Jaguar / ocelote." },
+      { es: ["mono", "chango"], nah: "Ozomahtli", pron: "O-so-máj-tli", cat: "Animales", nota: "Mono." },
+      { es: ["lagartija"], nah: "Cuetzpalin", pron: "Kuets-pá-lin", cat: "Animales", nota: "Lagartija." },
+      { es: ["hormiga"], nah: "Azcatl", pron: "Ás-katl", cat: "Animales", nota: "Hormiga." },
+      { es: ["arana", "araña"], nah: "Tocatl", pron: "Tó-katl", cat: "Animales", nota: "Araña." },
+      { es: ["raton", "ratón"], nah: "Quimichin", pron: "Ki-mí-chin", cat: "Animales", nota: "Ratón." },
+      { es: ["caballo"], nah: "Cahuayoh", pron: "Ka-uá-yoj", cat: "Animales", nota: "Caballo." },
+      { es: ["yo"], nah: "Nehuatl", pron: "Né-uatl", cat: "Pronombres", nota: "Yo." },
+      { es: ["tu", "tú"], nah: "Tehuatl", pron: "Té-uatl", cat: "Pronombres", nota: "Tú." },
+      { es: ["el", "ella"], nah: "Yehuatl", pron: "Yé-uatl", cat: "Pronombres", nota: "Él / ella." },
+      { es: ["nosotros"], nah: "Tehuantin", pron: "Te-uán-tin", cat: "Pronombres", nota: "Nosotros." },
+      { es: ["ustedes"], nah: "Amehuantin", pron: "A-me-uán-tin", cat: "Pronombres", nota: "Ustedes." },
+      { es: ["ellos", "ellas"], nah: "Yehuantin", pron: "Ye-uán-tin", cat: "Pronombres", nota: "Ellos / ellas." },
+      { es: ["vamos"], nah: "Ma tihuiyan", pron: "Ma ti-uí-yan", cat: "Verbos", nota: "Vamos." },
+      { es: ["quiero"], nah: "Nicnequi", pron: "Nik-né-ki", cat: "Verbos", nota: "Yo quiero." },
+      { es: ["tengo"], nah: "Nicpia", pron: "Nik-pí-a", cat: "Verbos", nota: "Yo tengo." },
+      { es: ["puedo"], nah: "Nihueli", pron: "Ni-ué-li", cat: "Verbos", nota: "Yo puedo." },
+      { es: ["aqui", "aquí"], nah: "Nican", pron: "Ní-kan", cat: "Lugar", nota: "Aquí." },
+      { es: ["alla", "allá"], nah: "Ompa", pron: "Óm-pa", cat: "Lugar", nota: "Allá." },
+      { es: ["cerca"], nah: "Nahuac", pron: "Ná-uak", cat: "Lugar", nota: "Cerca." },
+      { es: ["lejos"], nah: "Huehca", pron: "Uéj-ka", cat: "Lugar", nota: "Lejos." },
+      { es: ["arriba"], nah: "Aco", pron: "Á-ko", cat: "Lugar", nota: "Arriba." },
+      { es: ["abajo"], nah: "Tlani", pron: "Tlá-ni", cat: "Lugar", nota: "Abajo." },
+      { es: ["ahora", "hoy"], nah: "Axcan", pron: "Ásh-kan", cat: "Tiempo", nota: "Ahora / hoy." },
+      { es: ["despues", "después"], nah: "Zatepan", pron: "Sa-té-pan", cat: "Tiempo", nota: "Después." },
+      { es: ["antes"], nah: "Achtopa", pron: "Ach-tó-pa", cat: "Tiempo", nota: "Antes." },
+      { es: ["hora", "tiempo"], nah: "Cahuitl", pron: "Ká-uitl", cat: "Tiempo", nota: "Tiempo / hora." },
+      { es: ["rapido", "rápido", "pronto"], nah: "Iciuhca", pron: "I-siúj-ka", cat: "Modo", nota: "Rápido." },
+      { es: ["despacio", "lento"], nah: "Iyolic", pron: "I-yó-lik", cat: "Modo", nota: "Despacio." },
+      { es: ["bien", "bueno"], nah: "Cualli", pron: "Kuá-li", cat: "Cualidades", nota: "Bien / bueno." },
+      { es: ["mal", "malo"], nah: "Ahmo cualli", pron: "Áj-mo kuá-li", cat: "Cualidades", nota: "Mal / malo." },
+      { es: ["oye", "escucha"], nah: "Xiccaqui", pron: "Shik-ká-ki", cat: "Atención", nota: "Oye / escucha." },
+      { es: ["mira", "ve"], nah: "Xiquitta", pron: "Shi-kí-ta", cat: "Atención", nota: "Mira." },
+      { es: ["gracias"], nah: "Tlazohcamati", pron: "Tla-soj-ka-má-ti", cat: "Cortesía", nota: "Gracias." },
+      { es: ["adios", "adiós", "nos vemos"], nah: "Timoittazqueh", pron: "Ti-mo-i-tás-kej", cat: "Despedidas", nota: "Adiós." },
+      { es: ["manana", "mañana"], nah: "Moztla", pron: "Mós-tla", cat: "Tiempo", nota: "Mañana." },
+      { es: ["ayer"], nah: "Yalhua", pron: "Yá-lua", cat: "Tiempo", nota: "Ayer." },
+      { es: ["siempre"], nah: "Mochipa", pron: "Mo-chí-pa", cat: "Tiempo", nota: "Siempre." },
+      { es: ["nunca"], nah: "Aic", pron: "Á-ik", cat: "Tiempo", nota: "Nunca." },
+      { es: ["ano", "anos", "año", "años"], nah: "Xihuitl", pron: "Shi-uítl", cat: "Tiempo", nota: "Año." },
+      { es: ["mes"], nah: "Metztli", pron: "Méts-tli", cat: "Tiempo", nota: "Mes / luna." },
+      { es: ["dia", "día"], nah: "Tonalli", pron: "To-ná-li", cat: "Tiempo", nota: "Día." },
+      { es: ["noche"], nah: "Yohualli", pron: "Yo-uá-li", cat: "Tiempo", nota: "Noche." },
+      { es: ["tarde"], nah: "Teotlac", pron: "Te-ó-tlak", cat: "Tiempo", nota: "Tarde." },
+      { es: ["si", "sí"], nah: "Quema", pron: "Ké-ma", cat: "Básicos", nota: "Sí." },
+      { es: ["no"], nah: "Ahmo", pron: "Áj-mo", cat: "Básicos", nota: "No." },
+      { es: ["mucho", "muchos"], nah: "Miyac", pron: "Mí-yak", cat: "Cantidad", nota: "Mucho." },
+      { es: ["poco", "pocos"], nah: "Achi", pron: "Á-chi", cat: "Cantidad", nota: "Poco." },
+      { es: ["todo", "todos"], nah: "Mochtin", pron: "Mósh-tin", cat: "Cantidad", nota: "Todo." },
+      { es: ["nada"], nah: "Ahmitla", pron: "Aj-mí-tla", cat: "Cantidad", nota: "Nada." },
+      { es: ["juntos"], nah: "San se", pron: "San se", cat: "Expresiones", nota: "Juntos." },
+      { es: ["amigo", "amiga"], nah: "Icnihuitl", pron: "Ik-ní-uitl", cat: "Personas", nota: "Amigo/a." },
+      { es: ["familia"], nah: "Cencalli", pron: "Sen-ká-li", cat: "Personas", nota: "Familia." },
+      { es: ["madre", "mama", "mamá"], nah: "Nantli", pron: "Nán-tli", cat: "Familia", nota: "Madre." },
+      { es: ["padre", "papa", "papá"], nah: "Tahtli", pron: "Táj-tli", cat: "Familia", nota: "Padre." },
+      { es: ["hermano"], nah: "Icniuh", pron: "Ik-níuj", cat: "Familia", nota: "Hermano." },
+      { es: ["hermana"], nah: "Cihuaicniuh", pron: "Si-uá-ik-níuj", cat: "Familia", nota: "Hermana." },
+      { es: ["nino", "ninos", "niño", "niños", "hijo"], nah: "Piltontli", pron: "Pil-tón-tli", cat: "Personas", nota: "Niño / hijo." },
+      { es: ["nina", "ninas", "niña", "niñas", "hija"], nah: "Ichpochtli", pron: "Ish-póch-tli", cat: "Personas", nota: "Niña / hija." },
+      { es: ["bebe", "bebé"], nah: "Conetl", pron: "Kó-netl", cat: "Personas", nota: "Bebé." },
+      { es: ["mujer"], nah: "Cihuatl", pron: "Si-uátl", cat: "Personas", nota: "Mujer." },
+      { es: ["hombre"], nah: "Oquichtli", pron: "O-kích-tli", cat: "Personas", nota: "Hombre." },
+      { es: ["persona", "gente"], nah: "Tlacatl", pron: "Tlá-katl", cat: "Personas", nota: "Persona." },
+      { es: ["abuela"], nah: "Cihtli", pron: "Síj-tli", cat: "Familia", nota: "Abuela." },
+      { es: ["abuelo"], nah: "Colli", pron: "Kó-li", cat: "Familia", nota: "Abuelo." },
+      { es: ["maestro", "profesor"], nah: "Tlamachtiani", pron: "Tla-mash-ti-á-ni", cat: "Escuela", nota: "Maestro/a." },
+      { es: ["alumno", "estudiante"], nah: "Momachtiani", pron: "Mo-mash-ti-á-ni", cat: "Escuela", nota: "Estudiante." },
+      { es: ["escuela"], nah: "Calpulli", pron: "Kal-pú-li", cat: "Escuela", nota: "Escuela." },
+      { es: ["agua"], nah: "Atl", pron: "Atl", cat: "Naturaleza", nota: "Agua." },
+      { es: ["fuego"], nah: "Tletl", pron: "Tletl", cat: "Naturaleza", nota: "Fuego." },
+      { es: ["tierra"], nah: "Tlalli", pron: "Tlá-li", cat: "Naturaleza", nota: "Tierra." },
+      { es: ["viento", "aire"], nah: "Ehecatl", pron: "E-jé-katl", cat: "Naturaleza", nota: "Viento." },
+      { es: ["sol"], nah: "Tonatiuh", pron: "To-na-tíuj", cat: "Naturaleza", nota: "Sol." },
+      { es: ["luna"], nah: "Metztli", pron: "Méts-tli", cat: "Naturaleza", nota: "Luna." },
+      { es: ["estrella"], nah: "Citlalli", pron: "Sit-lá-li", cat: "Naturaleza", nota: "Estrella." },
+      { es: ["cielo"], nah: "Ilhuicatl", pron: "Il-uí-katl", cat: "Naturaleza", nota: "Cielo." },
+      { es: ["cerro", "montana", "montaña"], nah: "Tepetl", pron: "Té-petl", cat: "Naturaleza", nota: "Cerro." },
+      { es: ["flor"], nah: "Xochitl", pron: "Shó-chitl", cat: "Naturaleza", nota: "Flor." },
+      { es: ["arbol", "árbol"], nah: "Cuahuitl", pron: "Kuá-uitl", cat: "Naturaleza", nota: "Árbol." },
+      { es: ["piedra"], nah: "Tetl", pron: "Tetl", cat: "Naturaleza", nota: "Piedra." },
+      { es: ["camino"], nah: "Ohtli", pron: "Ój-tli", cat: "Naturaleza", nota: "Camino." },
+      { es: ["lluvia"], nah: "Quiyahuitl", pron: "Ki-yá-uitl", cat: "Naturaleza", nota: "Lluvia." },
+      { es: ["rio", "río"], nah: "Atoyatl", pron: "A-to-yátl", cat: "Naturaleza", nota: "Río." },
+      { es: ["mar"], nah: "Hueyatl", pron: "Ué-yatl", cat: "Naturaleza", nota: "Mar." },
+      { es: ["bosque"], nah: "Cuauhtla", pron: "Kuáuj-tla", cat: "Naturaleza", nota: "Bosque." },
+      { es: ["casa", "hogar"], nah: "Calli", pron: "Ká-li", cat: "Hogar", nota: "Casa." },
+      { es: ["puerta"], nah: "Calixtl", pron: "Ka-líshtl", cat: "Hogar", nota: "Puerta." },
+      { es: ["cama"], nah: "Tlapechtli", pron: "Tla-péch-tli", cat: "Hogar", nota: "Cama." },
+      { es: ["silla"], nah: "Icpalli", pron: "Ik-pá-li", cat: "Hogar", nota: "Silla." },
+      { es: ["comida", "alimento"], nah: "Tlacualli", pron: "Tla-kuá-li", cat: "Alimentos", nota: "Comida." },
+      { es: ["tortilla"], nah: "Tlaxcalli", pron: "Tlash-ká-li", cat: "Alimentos", nota: "Tortilla." },
+      { es: ["maiz", "maíz"], nah: "Tlaolli", pron: "Tla-ó-li", cat: "Alimentos", nota: "Maíz." },
+      { es: ["elote"], nah: "Elotl", pron: "E-lót-li", cat: "Alimentos", nota: "Elote." },
+      { es: ["frijol"], nah: "Etl", pron: "Etl", cat: "Alimentos", nota: "Frijol." },
+      { es: ["chile"], nah: "Chilli", pron: "Chí-li", cat: "Alimentos", nota: "Chile." },
+      { es: ["sal"], nah: "Iztatl", pron: "Is-tátl", cat: "Alimentos", nota: "Sal." },
+      { es: ["atole"], nah: "Atolli", pron: "A-tó-li", cat: "Alimentos", nota: "Atole." },
+      { es: ["cacao", "chocolate"], nah: "Cacahuatl", pron: "Ka-ka-uátl", cat: "Alimentos", nota: "Cacao." },
+      { es: ["aguacate"], nah: "Ahuacatl", pron: "A-ua-kátl", cat: "Alimentos", nota: "Aguacate." },
+      { es: ["jitomate", "tomate"], nah: "Xitomatl", pron: "Shi-to-mátl", cat: "Alimentos", nota: "Jitomate." },
+      { es: ["calabaza"], nah: "Ayotli", pron: "A-yót-li", cat: "Alimentos", nota: "Calabaza." },
+      { es: ["fruta"], nah: "Xochicualli", pron: "Sho-chi-kuá-li", cat: "Alimentos", nota: "Fruta." },
+      { es: ["carne"], nah: "Nacatl", pron: "Ná-katl", cat: "Alimentos", nota: "Carne." },
+      { es: ["huevo"], nah: "Totoltetl", pron: "To-tól-tetl", cat: "Alimentos", nota: "Huevo." },
+      { es: ["miel"], nah: "Necuhtli", pron: "Né-kuj-tli", cat: "Alimentos", nota: "Miel." },
+      { es: ["libro", "papel"], nah: "Amatl", pron: "Á-matl", cat: "Objetos", nota: "Papel / libro." },
+      { es: ["palabra", "idioma", "lengua"], nah: "Tlahtolli", pron: "Tla-tó-li", cat: "Lenguaje", nota: "Palabra / lengua." },
+      { es: ["canto", "cancion", "canción"], nah: "Cuicatl", pron: "Kuí-katl", cat: "Arte", nota: "Canto." },
+      { es: ["danza", "baile"], nah: "Macehualiztli", pron: "Ma-se-ua-lís-tli", cat: "Arte", nota: "Danza." },
+      { es: ["musica", "música"], nah: "Tlatzotzonaliztli", pron: "Tla-tso-tso-na-lís-tli", cat: "Arte", nota: "Música." },
+      { es: ["corazon", "corazón"], nah: "Yollotl", pron: "Yó-lotl", cat: "Conceptos", nota: "Corazón." },
+      { es: ["amor", "carino", "cariño"], nah: "Tlazohtlaliztli", pron: "Tla-soj-tla-lís-tli", cat: "Conceptos", nota: "Amor." },
+      { es: ["paz"], nah: "Necuiltonolli", pron: "Ne-kuil-to-nó-li", cat: "Conceptos", nota: "Paz." },
+      { es: ["verdad"], nah: "Neltiliztli", pron: "Nel-ti-lís-tli", cat: "Conceptos", nota: "Verdad." },
+      { es: ["vida"], nah: "Yoliliztli", pron: "Yo-li-lís-tli", cat: "Conceptos", nota: "Vida." },
+      { es: ["sabiduria", "sabiduría"], nah: "Tlamatiliztli", pron: "Tla-ma-ti-lís-tli", cat: "Conceptos", nota: "Sabiduría." },
+      { es: ["ojo", "ojos"], nah: "Ixtelolotli", pron: "Ish-te-lo-ló-tli", cat: "Cuerpo", nota: "Ojo." },
+      { es: ["mano", "manos"], nah: "Maitl", pron: "Má-itl", cat: "Cuerpo", nota: "Mano." },
+      { es: ["cabeza"], nah: "Tzontecomatl", pron: "Tson-te-kó-matl", cat: "Cuerpo", nota: "Cabeza." },
+      { es: ["boca"], nah: "Camatl", pron: "Ká-matl", cat: "Cuerpo", nota: "Boca." },
+      { es: ["labio", "labios"], nah: "Tentli", pron: "Tént-li", cat: "Cuerpo", nota: "Labio." },
+      { es: ["nariz"], nah: "Yacatl", pron: "Yá-katl", cat: "Cuerpo", nota: "Nariz." },
+      { es: ["oido", "oído", "oreja"], nah: "Nacaztli", pron: "Na-kás-tli", cat: "Cuerpo", nota: "Oreja." },
+      { es: ["pie", "pies"], nah: "Icxitl", pron: "Ik-shítl", cat: "Cuerpo", nota: "Pie." },
+      { es: ["comer"], nah: "Tlacua", pron: "Tla-kuá", cat: "Verbos", nota: "Comer." },
+      { es: ["beber", "tomar"], nah: "Atli", pron: "Át-li", cat: "Verbos", nota: "Beber." },
+      { es: ["dormir"], nah: "Cochia", pron: "Ko-chí-a", cat: "Verbos", nota: "Dormir." },
+      { es: ["ir", "caminar"], nah: "Yauh", pron: "Yáuj", cat: "Verbos", nota: "Ir." },
+      { es: ["venir"], nah: "Huitz", pron: "Uíts", cat: "Verbos", nota: "Venir." },
+      { es: ["hablar", "decir"], nah: "Tlahtoa", pron: "Tla-tó-a", cat: "Verbos", nota: "Hablar." },
+      { es: ["aprender", "estudiar"], nah: "Momachtia", pron: "Mo-mash-tí-a", cat: "Verbos", nota: "Aprender." },
+      { es: ["ensenar", "enseñar"], nah: "Tlamachtia", pron: "Tla-mash-tí-a", cat: "Verbos", nota: "Enseñar." },
+      { es: ["querer", "desear"], nah: "Nequi", pron: "Né-ki", cat: "Verbos", nota: "Querer." },
+      { es: ["hacer"], nah: "Chihua", pron: "Chí-ua", cat: "Verbos", nota: "Hacer." },
+      { es: ["escuchar", "oir", "oír"], nah: "Caqui", pron: "Ká-ki", cat: "Verbos", nota: "Escuchar." },
+      { es: ["ver", "mirar"], nah: "Itta", pron: "Í-ta", cat: "Verbos", nota: "Ver." },
+      { es: ["escribir"], nah: "Ihcuiloa", pron: "Ij-kui-ló-a", cat: "Verbos", nota: "Escribir." },
+      { es: ["leer"], nah: "Pohua", pron: "Pó-ua", cat: "Verbos", nota: "Leer." },
+      { es: ["trabajar"], nah: "Tequiti", pron: "Te-kí-ti", cat: "Verbos", nota: "Trabajar." },
+      { es: ["jugar"], nah: "Mahuiltia", pron: "Ma-uil-tí-a", cat: "Verbos", nota: "Jugar." },
+      { es: ["cantar"], nah: "Cuica", pron: "Kuí-ka", cat: "Verbos", nota: "Cantar." },
+      { es: ["bailar"], nah: "Macehua", pron: "Ma-sé-ua", cat: "Verbos", nota: "Bailar." },
+      { es: ["correr"], nah: "Motlaloa", pron: "Mo-tla-ló-a", cat: "Verbos", nota: "Correr." },
+      { es: ["reir", "reír"], nah: "Huetzca", pron: "Uéts-ka", cat: "Verbos", nota: "Reír." },
+      { es: ["llorar"], nah: "Choca", pron: "Chó-ka", cat: "Verbos", nota: "Llorar." },
+      { es: ["uno", "1"], nah: "Ce", pron: "Se", cat: "Números", nota: "1." },
+      { es: ["dos", "2"], nah: "Ome", pron: "Ó-me", cat: "Números", nota: "2." },
+      { es: ["tres", "3"], nah: "Yei", pron: "Yéi", cat: "Números", nota: "3." },
+      { es: ["cuatro", "4"], nah: "Nahui", pron: "Ná-ui", cat: "Números", nota: "4." },
+      { es: ["cinco", "5"], nah: "Macuilli", pron: "Ma-kuí-li", cat: "Números", nota: "5." },
+      { es: ["seis", "6"], nah: "Chicuace", pron: "Chi-kuá-se", cat: "Números", nota: "6." },
+      { es: ["siete", "7"], nah: "Chicome", pron: "Chi-kó-me", cat: "Números", nota: "7." },
+      { es: ["ocho", "8"], nah: "Chicuei", pron: "Chi-kuéi", cat: "Números", nota: "8." },
+      { es: ["nueve", "9"], nah: "Chiconahui", pron: "Chi-ko-ná-ui", cat: "Números", nota: "9." },
+      { es: ["diez", "10"], nah: "Mahtlactli", pron: "Maj-tlák-tli", cat: "Números", nota: "10." },
+      { es: ["veinte", "20"], nah: "Cempoalli", pron: "Sem-poá-li", cat: "Números", nota: "20." },
+      { es: ["cien", "100"], nah: "Macuilpoalli", pron: "Ma-kuil-poá-li", cat: "Números", nota: "100." },
+      { es: ["grande"], nah: "Hueyi", pron: "Uéi", cat: "Cualidades", nota: "Grande." },
+      { es: ["pequeno", "pequeño", "chico"], nah: "Tziquitzin", pron: "Tsi-ki-tsín", cat: "Cualidades", nota: "Pequeño." },
+      { es: ["hermoso", "hermosos", "bonito", "bonitos"], nah: "Cualli", pron: "Kuá-li", cat: "Cualidades", nota: "Hermoso." },
+      { es: ["excelente"], nah: "Cencah cualli", pron: "Sen-káj kuá-li", cat: "Cualidades", nota: "Excelente." },
+      { es: ["nuevo"], nah: "Yancuic", pron: "Yan-kuík", cat: "Cualidades", nota: "Nuevo." },
+      { es: ["viejo", "antiguo"], nah: "Huehue", pron: "Ué-ue", cat: "Cualidades", nota: "Antiguo." },
+      { es: ["feliz", "contento"], nah: "Paqui", pron: "Pá-ki", cat: "Emociones", nota: "Feliz." },
+      { es: ["triste"], nah: "Tlaocoya", pron: "Tla-o-kó-ya", cat: "Emociones", nota: "Triste." },
+      { es: ["dulce"], nah: "Tzopelic", pron: "Tso-pe-lík", cat: "Sabores", nota: "Dulce." },
+      { es: ["picoso"], nah: "Chicoc", pron: "Chi-kók", cat: "Sabores", nota: "Picoso." },
+      { es: ["caliente"], nah: "Totonic", pron: "To-to-ník", cat: "Sensaciones", nota: "Caliente." },
+      { es: ["frio", "frío"], nah: "Itztic", pron: "Íts-tik", cat: "Sensaciones", nota: "Frío." },
+      { es: ["mercado"], nah: "Tianquiztli", pron: "Tian-kísht-li", cat: "Cultura", nota: "Mercado." },
+      { es: ["ciudad", "pueblo"], nah: "Altepetl", pron: "Al-té-petl", cat: "Cultura", nota: "Ciudad / pueblo." }
+    ];
+
+    const nombresNahua = [
+      { nah: "Citlalli", significado: "Estrella", pron: "Sit-lá-li" },
+      { nah: "Xochitl", significado: "Flor", pron: "Shó-chitl" },
+      { nah: "Tonatiuh", significado: "Sol", pron: "To-na-tíuj" },
+      { nah: "Cuauhtemoc", significado: "Águila que desciende", pron: "Kuáuj-te-mok" },
+      { nah: "Nezahualcoyotl", significado: "Coyote que ayuna", pron: "Ne-sa-ual-kó-yotl" },
+      { nah: "Iztaccíhuatl", significado: "Mujer blanca", pron: "Is-tak-sí-uatl" },
+      { nah: "Tlali", significado: "Tierra", pron: "Tlá-li" },
+      { nah: "Yolotli", significado: "Corazón", pron: "Yo-lót-li" },
+      { nah: "Ehecatl", significado: "Viento", pron: "E-jé-katl" },
+      { nah: "Mazatl", significado: "Venado", pron: "Ma-sátl" }
+    ];
+
+    const catalogoCompleto = [...frasesCompuestas, ...diccionario];
+    const conectoresSinTraduccion = new Set(["el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "por", "para", "y", "o", "que", "es", "son", "tienes", "ti", "me"]);
+
+    function limpiarTexto(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[¿?¡!.,;:]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function capitalizar(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function quitarSufijoAbsolutivo(sustNah) {
+      return sustNah.replace(/(tli|tl|li|in)$/i, "");
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function actualizarInterfazDireccion() {
+      const dir = document.getElementById("direccion").value;
+      const label = document.getElementById("labelEntrada");
+      const input = document.getElementById("entrada");
+      const chips = document.getElementById("chipsContainer");
+
+      if (dir === "es-nah") {
+        label.textContent = "Escribe en español (palabra, frase o nombre)";
+        input.placeholder = "Ej. ¿qué hora es?, me gustas, mi color favorito es el verde, perro, ave...";
+        chips.innerHTML = `
+          <button class="chip" onclick="pruebaRapida('¿qué hora es?')">¿qué hora es?</button>
+          <button class="chip" onclick="pruebaRapida('me gustas')">me gustas</button>
+          <button class="chip" onclick="pruebaRapida('mi color favorito es el verde')">mi color favorito es el verde</button>
+          <button class="chip" onclick="pruebaRapida('perro')">perro</button>
+          <button class="chip" onclick="pruebaRapida('ave')">ave</button>
+        `;
+      } else {
+        label.textContent = "Escribe en náhuatl (palabra o frase)";
+        input.placeholder = "Ej. Tinechpactia, Itzcuintli, Tototl, Nopactia tlapalli xoxoctic...";
+        chips.innerHTML = `
+          <button class="chip" onclick="pruebaRapida('Tinechpactia')">Tinechpactia</button>
+          <button class="chip" onclick="pruebaRapida('Itzcuintli')">Itzcuintli</button>
+          <button class="chip" onclick="pruebaRapida('Tototl')">Tototl</button>
+          <button class="chip" onclick="pruebaRapida('Ma timahuiltican')">Ma timahuiltican</button>
+          <button class="chip" onclick="pruebaRapida('Nimitztlazohtla')">Nimitztlazohtla</button>
+        `;
+      }
+    }
+
+    function invertirIdioma() {
+      const sel = document.getElementById("direccion");
+      const input = document.getElementById("entrada");
+      sel.value = sel.value === "es-nah" ? "nah-es" : "es-nah";
+      actualizarInterfazDireccion();
+      if (input.value.trim()) {
+        traducir();
+      }
+    }
+
+    function pruebaRapida(texto) {
+      document.getElementById("entrada").value = texto;
+      traducir();
+    }
+
+    function adaptarFoneticaNahualt(textoNah, pronGuia) {
+      if (pronGuia) {
+        return pronGuia.replace(/-/g, " ").replace(/\//g, " o ");
+      }
+      return textoNah
+        .replace(/[¿?¡!]/g, "")
+        .replace(/x/gi, "sh")
+        .replace(/hu/gi, "u")
+        .replace(/uh/gi, "uj")
+        .replace(/z/gi, "s")
+        .replace(/c(?=[ei])/gi, "s")
+        .replace(/c/gi, "k");
+    }
+
+    function reproducirSegmentos(segmentos) {
+      if (!("speechSynthesis" in window) || !Array.isArray(segmentos) || segmentos.length === 0) return;
+      window.speechSynthesis.cancel();
+
+      segmentos.forEach(seg => {
+        const base = String(seg.texto || "").replace(/[¿?¡!]/g, "").split("/")[0].trim();
+        if (!base) return;
+        const esNah = seg.idioma === "nah";
+        const textoHablar = esNah ? adaptarFoneticaNahualt(base, seg.pron || "") : base;
+        const msg = new SpeechSynthesisUtterance(textoHablar);
+        msg.lang = "es-MX";
+        msg.rate = esNah ? 0.72 : 0.95;
+        msg.pitch = 1.0;
+        window.speechSynthesis.speak(msg);
+      });
+    }
+
+    function escapeJsonAttr(obj) {
+      return JSON.stringify(obj).replace(/"/g, "&quot;");
+    }
+
+    function buscarExacto(palabraLimpia, dir) {
+      if (dir === "es-nah") {
+        return catalogoCompleto.find(d => d.es.some(syn => limpiarTexto(syn) === palabraLimpia)) || null;
+      }
+      return catalogoCompleto.find(d => limpiarTexto(d.nah) === palabraLimpia) || null;
+    }
+
+    function extraerFormaOriginal(raw, palabraLimpia) {
+      const match = raw.match(new RegExp(`\\b${palabraLimpia}\\b`, "i"));
+      return match ? match[0] : palabraLimpia;
+    }
+
+    function traducir() {
+      const raw = document.getElementById("entrada").value;
+      const consulta = limpiarTexto(raw);
+      const dir = document.getElementById("direccion").value;
+      const box = document.getElementById("resultado");
+
+      if (!consulta) {
+        box.innerHTML = `<div class="result-word">Escribe una palabra o frase</div>`;
+        return;
+      }
+
+      const directo = buscarExacto(consulta, dir);
+      if (directo) {
+        const esBase = capitalizar(directo.es[0]);
+        const traduccionEnPantalla = dir === "es-nah" ? directo.nah : esBase;
+        const idiomaResultado = dir === "es-nah" ? "nah" : "es";
+        const etiquetaAudio = idiomaResultado === "es" ? "🔊 Audio Español" : "🔊 Audio Náhuatl";
+        const textoAudio = idiomaResultado === "es" ? esBase : directo.nah;
+        const segs = [{ texto: textoAudio, idioma: idiomaResultado, pron: idiomaResultado === "nah" ? directo.pron : "" }];
+
+        box.innerHTML = `
+          <div class="result-header">
+            <div class="result-word">${traduccionEnPantalla}</div>
+            <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segs)}">${etiquetaAudio}</button>
+          </div>
+          <div class="result-meta">
+            <strong>Náhuatl:</strong> ${directo.nah} · <strong>Español:</strong> ${esBase}<br/>
+            <strong>Pronunciación:</strong> <em>${directo.pron}</em> · ${directo.nota}
+          </div>
+        `;
+        return;
+      }
+
+      if (dir === "es-nah") {
+        const segmentosGramaticales = [];
+        const notasGramaticales = [];
+        let remanente = ` ${consulta} `;
+
+        // 1. Regla: "mi color favorito es el [color]" / "mi color preferido es [color]"
+        const matchColorFav = remanente.match(/\bmi color (?:favorito|preferido) es(?: el)? ([a-z0-9]+)\b/);
+        if (matchColorFav) {
+          const colorEs = matchColorFav[1];
+          const hitColor = buscarExacto(colorEs, "es-nah");
+          const colorNah = hitColor ? hitColor.nah.toLowerCase() : extraerFormaOriginal(raw, colorEs);
+          const colorPron = hitColor ? hitColor.pron.toLowerCase() : "";
+          segmentosGramaticales.push({ texto: "Nopactia tlapalli", idioma: "nah", pron: "No-pák-ti-a tla-pá-li" });
+          segmentosGramaticales.push({ texto: colorNah, idioma: hitColor ? "nah" : "es", pron: colorPron });
+          notasGramaticales.push("Estructura de preferencia en náhuatl: 'Nopactia' (me agrada) + 'tlapalli' (color) + el color elegido.");
+          remanente = remanente.replace(matchColorFav[0], " ");
+        }
+
+        // 2. Frases compuestas conocidas
+        for (const fraseObj of frasesCompuestas) {
+          for (const varianteEs of fraseObj.es) {
+            const patron = ` ${limpiarTexto(varianteEs)} `;
+            if (remanente.includes(patron)) {
+              segmentosGramaticales.push({ texto: fraseObj.nah, idioma: "nah", pron: fraseObj.pron });
+              notasGramaticales.push(fraseObj.nota);
+              remanente = remanente.replaceAll(patron, " ");
+              break;
+            }
+          }
+        }
+
+        // 3. Regla exhortativa: "vamos a [verbo]"
+        const matchVamosA = remanente.match(/\bvamos a ([a-z0-9]+)\b/);
+        if (matchVamosA) {
+          const verboEs = matchVamosA[1];
+          const hitVerbo = buscarExacto(verboEs, "es-nah");
+          if (hitVerbo) {
+            segmentosGramaticales.push({ texto: `Ma ti${hitVerbo.nah.toLowerCase()}can`, idioma: "nah", pron: `Ma ti-${hitVerbo.pron.toLowerCase()}-kan` });
+            notasGramaticales.push("Conjugación exhortativa plural ('Ma ti-...-can') para invitar a realizar la acción.");
+          } else {
+            segmentosGramaticales.push({ texto: "Ma tihuiyan", idioma: "nah", pron: "Ma ti-uí-yan" });
+            segmentosGramaticales.push({ texto: extraerFormaOriginal(raw, verboEs), idioma: "es", pron: "" });
+          }
+          remanente = remanente.replace(matchVamosA[0], " ");
+        }
+
+        // 4. Regla posesiva: "mi [sustantivo]" / "tu [sustantivo]"
+        const matchPosesivo = remanente.match(/\b(mi|tu) ([a-z0-9]+)\b/);
+        if (matchPosesivo) {
+          const pronPos = matchPosesivo[1];
+          const sustEs = matchPosesivo[2];
+          const hitSust = buscarExacto(sustEs, "es-nah");
+          if (hitSust) {
+            const prefijo = pronPos === "mi" ? "No" : "Mo";
+            const raiz = quitarSufijoAbsolutivo(hitSust.nah).toLowerCase();
+            segmentosGramaticales.push({ texto: `${prefijo}${raiz}`, idioma: "nah", pron: `${prefijo.toLowerCase()}-${raiz}` });
+            notasGramaticales.push(`Prefijo posesivo '${prefijo.toLowerCase()}-' (${pronPos}) + raíz del sustantivo '${hitSust.nah}' sin sufijo absolutivo.`);
+            remanente = remanente.replace(matchPosesivo[0], " ");
+          }
+        }
+
+        // 5. Patrones de gusto / negación + sustantivo
+        const matchNoMeGusta = remanente.match(/\bno me gusta(?: el| la| los| las)? ([a-z0-9]+)\b/);
+        if (matchNoMeGusta) {
+          const objPalabra = matchNoMeGusta[1];
+          const hitObj = buscarExacto(objPalabra, "es-nah");
+          const objNah = hitObj ? hitObj.nah : extraerFormaOriginal(raw, objPalabra);
+          const objPron = hitObj ? hitObj.pron : "";
+          segmentosGramaticales.push({ texto: "Ahmo nechpactia", idioma: "nah", pron: "Áj-mo nesh-pák-ti-a" });
+          segmentosGramaticales.push({ texto: objNah, idioma: hitObj ? "nah" : "es", pron: objPron });
+          notasGramaticales.push("La negación 'Ahmo' precede a 'nechpactia' y luego va el sustantivo.");
+          remanente = remanente.replace(matchNoMeGusta[0], " ");
+        }
+
+        const matchMeGusta = remanente.match(/\bme gusta(?: el| la| los| las)? ([a-z0-9]+)\b/);
+        if (matchMeGusta) {
+          const objPalabra = matchMeGusta[1];
+          const hitObj = buscarExacto(objPalabra, "es-nah");
+          const objNah = hitObj ? hitObj.nah : extraerFormaOriginal(raw, objPalabra);
+          const objPron = hitObj ? hitObj.pron : "";
+          segmentosGramaticales.push({ texto: "Nechpactia", idioma: "nah", pron: "Nesh-pák-ti-a" });
+          segmentosGramaticales.push({ texto: objNah, idioma: hitObj ? "nah" : "es", pron: objPron });
+          notasGramaticales.push("Estructura de agrado en náhuatl: 'Nechpactia' + sustantivo.");
+          remanente = remanente.replace(matchMeGusta[0], " ");
+        }
+
+        // 6. Palabras o nombres sueltos restantes
+        const tokensRestantes = remanente.split(" ").filter(Boolean);
+        for (const tok of tokensRestantes) {
+          if (conectoresSinTraduccion.has(tok)) continue;
+          const hit = buscarExacto(tok, "es-nah");
+          if (hit) {
+            segmentosGramaticales.push({ texto: hit.nah, idioma: "nah", pron: hit.pron });
+          } else {
+            const formaOriginal = extraerFormaOriginal(raw, tok);
+            segmentosGramaticales.push({ texto: formaOriginal, idioma: "es", pron: "" });
+          }
+        }
+
+        if (segmentosGramaticales.length > 0) {
+          const textoVisible = segmentosGramaticales.map(s => s.texto).join(" ");
+          const notaFinal = notasGramaticales[0] || "Traducción construida con las reglas y léxico del Náhuatl Central; los términos o nombres sin traducción se conservan y pronuncian tal cual.";
+
+          box.innerHTML = `
+            <div class="result-header">
+              <div class="result-word">${textoVisible}</div>
+              <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segmentosGramaticales)}">🔊 Escuchar</button>
+            </div>
+            <div class="result-meta">${notaFinal}</div>
+          `;
+          return;
+        }
+      }
+
+      if (dir === "nah-es") {
+        const segmentosEs = [];
+        let remanenteNah = ` ${consulta} `;
+
+        for (const fraseObj of frasesCompuestas) {
+          const patronNah = ` ${limpiarTexto(fraseObj.nah)} `;
+          if (remanenteNah.includes(patronNah)) {
+            segmentosEs.push({ texto: capitalizar(fraseObj.es[0]), idioma: "es", pron: "" });
+            remanenteNah = remanenteNah.replaceAll(patronNah, " ");
+          }
+        }
+
+        const tokensNah = remanenteNah.split(" ").filter(Boolean);
+        for (const p of tokensNah) {
+          const hit = buscarExacto(p, "nah-es");
+          if (hit) {
+            segmentosEs.push({ texto: capitalizar(hit.es[0]), idioma: "es", pron: "" });
+          } else {
+            const formaOriginal = extraerFormaOriginal(raw, p);
+            segmentosEs.push({ texto: formaOriginal, idioma: "es", pron: "" });
+          }
+        }
+
+        if (segmentosEs.length > 0) {
+          const tradEs = segmentosEs.map(s => s.texto).join(" ");
+          box.innerHTML = `
+            <div class="result-header">
+              <div class="result-word">${tradEs}</div>
+              <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segmentosEs)}">🔊 Audio Español</button>
+            </div>
+            <div class="result-meta">Traducción al español; los términos o nombres sin traducción se conservan y pronuncian tal cual.</div>
+          `;
+          return;
+        }
+      }
+
+      const original = raw.trim();
+      const segsOriginal = [{ texto: original, idioma: "es", pron: "" }];
+      box.innerHTML = `
+        <div class="result-header">
+          <div class="result-word">${original}</div>
+          <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segsOriginal)}">🔊 Escuchar</button>
+        </div>
+      `;
+    }
+
+    function renderNombres() {
+      document.getElementById("nombresList").innerHTML = nombresNahua.map(n => {
+        const segs = [{ texto: n.nah, idioma: "nah", pron: n.pron }];
+        return `
+          <div class="vocab-item">
+            <div>
+              <strong>${n.nah}</strong>
+              <span>Significado: ${n.significado} · Pronunciación: <em>${n.pron}</em></span>
+            </div>
+            <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segs)}">🔊</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const bancoRetos = [
+      { tag: "Afecto", q: "¿Cómo se dice 'Me gustas' en náhuatl central?", opciones: ["Tinechpactia", "Niltze", "Itzcuintli", "Ahmo"], correcta: 0, exp: "'Tinechpactia' combina 'ti-' (tú) + 'nech-' (a mí) + 'pactia' (agradar)." },
+      { tag: "Tiempo", q: "¿Cómo se pregunta '¿Qué hora es?' en náhuatl?", opciones: ["¿Quezqui tonalli cah?", "¿Quen motoca?", "Cualli yohualli", "Ahmitla"], correcta: 0, exp: "'¿Quezqui tonalli cah?' pregunta por la hora o momento del día." },
+      { tag: "Animales", q: "¿Cómo se dice 'Perro' en náhuatl?", opciones: ["Itzcuintli", "Tototl", "Coatl", "Mazatl"], correcta: 0, exp: "'Itzcuintli' significa perro." },
+      { tag: "Animales", q: "¿Qué significa 'Tototl'?", opciones: ["Ave / pájaro", "Agua", "Fuego", "Casa"], correcta: 0, exp: "'Tototl' significa ave o pájaro." },
+      { tag: "Colores", q: "¿Qué color es 'Xoxoctic'?", opciones: ["Verde / azul-verde", "Rojo", "Blanco", "Negro"], correcta: 0, exp: "'Xoxoctic' significa verde o azul-verde." },
+      { tag: "Acciones", q: "¿Cómo se dice 'Vamos a jugar' en náhuatl central?", opciones: ["Ma timahuiltican", "Nimayana", "Tlazohcamati", "Xochitl"], correcta: 0, exp: "'Ma timahuiltican' invita en plural a jugar." },
+      { tag: "Saludos", q: "¿Cómo se dice 'Hola' en náhuatl?", opciones: ["Niltze", "Calli", "Ahmo", "Tletl"], correcta: 0, exp: "'Niltze' es el saludo general en náhuatl central." },
+      { tag: "Cortesía", q: "¿Qué significa 'Tlazohcamati'?", opciones: ["Gracias", "Adiós", "No", "Maíz"], correcta: 0, exp: "'Tlazohcamati' expresa agradecimiento." },
+      { tag: "Naturaleza", q: "Selecciona la traducción de 'Agua':", opciones: ["Atl", "Tlalli", "Ehecatl", "Yollotl"], correcta: 0, exp: "'Atl' significa agua." },
+      { tag: "Cultura", q: "¿Qué significa 'Yollotl'?", opciones: ["Corazón", "Casa", "Tres", "Dormir"], correcta: 0, exp: "'Yollotl' significa corazón." }
+    ];
+
+    function mezclarArreglo(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function construirLeccionAleatoria(cantidad = 5) {
+      return mezclarArreglo(bancoRetos).slice(0, cantidad).map(reto => {
+        const correctaTexto = reto.opciones[reto.correcta];
+        const opcionesMezcladas = mezclarArreglo(reto.opciones);
+        return {
+          tag: reto.tag,
+          q: reto.q,
+          opciones: opcionesMezcladas,
+          correcta: opcionesMezcladas.indexOf(correctaTexto),
+          exp: reto.exp
+        };
+      });
+    }
+
+    let leccionActiva = construirLeccionAleatoria(5);
+    let preguntaActual = 0;
+    let vidas = 3;
+    let xp = Number(localStorage.getItem("raiz_xp") || 0);
+    let leccionTerminada = false;
+
+    document.getElementById("xp").textContent = xp;
+
+    function cargarPregunta() {
+      const container = document.getElementById("quizContainer");
+      if (vidas <= 0) {
+        container.innerHTML = `
+          <div class="result-box" style="background:#fee2e2; border-color:#fca5a5;">
+            <div class="result-word" style="color:#991b1b;">¡Te quedaste sin vidas!</div>
+            <div class="result-meta">Al reintentar se generará un nuevo set de retos aleatorios.</div>
+            <button class="primary" style="margin-top:12px;" onclick="reiniciarLeccion()">Generar nuevos retos</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (preguntaActual >= leccionActiva.length) {
+        leccionTerminada = true;
+        document.getElementById("progressFill").style.width = "100%";
+        container.innerHTML = `
+          <div class="result-box">
+            <div class="result-word">🎉 ¡Retos completados!</div>
+            <div class="result-meta">Puedes iniciar otra ronda con preguntas distintas cuando quieras.</div>
+            <button class="primary" style="margin-top:12px;" onclick="reiniciarLeccion()">Nueva ronda de retos</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = leccionActiva[preguntaActual];
+      document.getElementById("progressFill").style.width = `${(preguntaActual / leccionActiva.length) * 100}%`;
+      document.getElementById("heartsDisplay").textContent = "❤️".repeat(vidas) + "🖤".repeat(3 - vidas);
+      document.getElementById("qTag").textContent = `${item.tag} · Reto ${preguntaActual + 1} de ${leccionActiva.length}`;
+      document.getElementById("qText").textContent = item.q;
+      document.getElementById("feedbackBanner").className = "feedback-banner";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const optsDiv = document.getElementById("qOptions");
+      optsDiv.innerHTML = "";
+      item.opciones.forEach((op, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = op;
+        b.onclick = () => verificarRespuesta(idx, b);
+        optsDiv.appendChild(b);
+      });
+    }
+
+    function verificarRespuesta(idx, btn) {
+      const item = leccionActiva[preguntaActual];
+      const botones = document.querySelectorAll("#qOptions .opt-btn");
+      botones.forEach(b => b.disabled = true);
+
+      const banner = document.getElementById("feedbackBanner");
+      if (idx === item.correcta) {
+        btn.classList.add("ok");
+        xp += 10;
+        localStorage.setItem("raiz_xp", xp);
+        document.getElementById("xp").textContent = xp;
+        banner.className = "feedback-banner show good";
+        banner.innerHTML = `<strong>¡Correcto! +10 XP</strong> · ${item.exp}`;
+      } else {
+        btn.classList.add("no");
+        botones[item.correcta].classList.add("ok");
+        vidas--;
+        document.getElementById("heartsDisplay").textContent = "❤️".repeat(Math.max(0, vidas)) + "🖤".repeat(3 - Math.max(0, vidas));
+        banner.className = "feedback-banner show bad";
+        banner.innerHTML = `<strong>Incorrecto.</strong> ${item.exp}`;
+      }
+
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    function siguientePregunta() {
+      preguntaActual++;
+      cargarPregunta();
+    }
+
+    function reiniciarLeccion() {
+      leccionActiva = construirLeccionAleatoria(5);
+      preguntaActual = 0;
+      vidas = 3;
+      leccionTerminada = false;
+      document.getElementById("quizContainer").innerHTML = `
+        <div class="question-tag" id="qTag"></div>
+        <div class="question-text" id="qText"></div>
+        <div class="options" id="qOptions"></div>
+        <div id="feedbackBanner" class="feedback-banner"></div>
+        <button id="nextBtn" class="primary" style="display:none; margin-top:12px;" onclick="siguientePregunta()">Continuar</button>
+      `;
+      cargarPregunta();
+    }
+
+    function renderGlosario() {
+      const filtro = limpiarTexto(document.getElementById("filtroGlosario")?.value || "");
+      const filtrados = diccionario.filter(item =>
+        !filtro ||
+        limpiarTexto(item.nah).includes(filtro) ||
+        item.es.some(s => limpiarTexto(s).includes(filtro)) ||
+        limpiarTexto(item.cat).includes(filtro)
+      );
+
+      document.getElementById("totalWords").textContent = filtrados.length;
+      const list = document.getElementById("vocabList");
+      list.innerHTML = filtrados.map(item => {
+        const segs = [{ texto: item.nah, idioma: "nah", pron: item.pron }];
+        return `
+          <div class="vocab-item">
+            <div>
+              <strong>${item.nah}</strong>
+              <span>${capitalizar(item.es[0])} · <em>${item.pron}</em> · ${item.cat}</span>
+            </div>
+            <button class="audio-btn" onclick="reproducirSegmentos(JSON.parse(this.dataset.segs))" data-segs="${escapeJsonAttr(segs)}">🔊</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    actualizarInterfazDireccion();
+    renderNombres();
+    renderGlosario();
+    cargarPregunta();
+  </script>
+</body>
+</html>
